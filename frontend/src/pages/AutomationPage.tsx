@@ -190,6 +190,7 @@ export function AutomationPage({
                         {log.old_weight.toFixed(2)} → {log.new_weight.toFixed(2)}
                       </span>
                       <div className="small muted">{log.reason}</div>
+                      <AdaptDetail raw={log.data_json} />
                     </div>
                   </div>
                 ))}
@@ -286,8 +287,7 @@ export function AutomationPage({
       </div>
 
       {resetOpen && (
-        <Modal
-          title="Сбросить адаптацию?"
+        <Modal          title="Сбросить адаптацию?"
           subtitle="Веса всех товаров вернутся к 1.00. Уже проведённые операции и деньги не изменятся."
           onClose={() => setResetOpen(false)}
           footer={
@@ -315,4 +315,36 @@ export function AutomationPage({
       )}
     </div>
   );
+}
+
+function AdaptDetail({ raw }: { raw: string }) {
+  const data = parseAdaptData(raw);
+  if (!data) return null;
+  return (
+    <div className="small muted num" style={{ marginTop: 2, opacity: 0.85 }}>
+      спрос {data.demand} · продано {data.sold} · упущено {data.lost} · остаток {data.stock_before}
+    </div>
+  );
+}
+
+function parseAdaptData(raw: string): {
+  demand: number;
+  sold: number;
+  lost: number;
+  stock_before: number;
+} | null {
+  try {
+    const data = JSON.parse(raw || "{}");
+    if (
+      typeof data.demand !== "number" ||
+      typeof data.sold !== "number" ||
+      typeof data.lost !== "number" ||
+      typeof data.stock_before !== "number"
+    ) {
+      return null;
+    }
+    return data;
+  } catch {
+    return null;
+  }
 }
