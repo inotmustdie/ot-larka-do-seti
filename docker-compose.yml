@@ -1,0 +1,12 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      LAREK_DB: /data/larek.db
+    volumes:
+      - larek-data:/data
+
+volumes:
+  larek-data:
